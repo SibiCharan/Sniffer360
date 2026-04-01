@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sniffer 360 - Pollutant Monitor</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app-layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h2>Sniffer 360</h2>
+            <p>CARBON POLLUTANT MONITOR</p>
+        </div>
+
+        <div class="nav-section">
+            <h4>MONITOR</h4>
+            <ul>
+                <li class="active"><span class="dot green"></span> Live Overview</li>
+                <li>Heatmap</li>
+                <li>Trend Analysis</li>
+            </ul>
+
+            <h4>POLLUTANTS</h4>
+            <ul>
+                <li>CO levels</li>
+                <li>CO2 levels</li>
+                <li>CH4 / VOCs</li>
+                <li>NO2 levels</li>
+                <li>SO2 levels</li>
+            </ul>
+
+            <h4>DRONES</h4>
+            <ul>
+                <li>Fleet Status</li>
+                <li>Flight Paths</li>
+                <li>Sensor Logs</li>
+            </ul>
+        </div>
+
+        <div class="drone-fleet">
+            <h4>DRONE FLEET</h4>
+            <ul>
+                <li><span>Drone-01</span> <div class="df-status"><span class="bat col-green">86%</span> <span class="tag active">ACTIVE</span></div></li>
+                <li><span>Drone-02</span> <div class="df-status"><span class="bat col-orange">32%</span> <span class="tag active">ACTIVE</span></div></li>
+                <li><span>Drone-03</span> <div class="df-status"><span class="bat col-red">12%</span> <span class="tag charging">CHARGING</span></div></li>
+                <li><span>Drone-04</span> <div class="df-status"><span class="bat col-green">94%</span> <span class="tag active">ACTIVE</span></div></li>
+                <li><span>Drone-05</span> <div class="df-status"><span class="bat" style="color: #666">--</span> <span class="tag offline">OFFLINE</span></div></li>
+            </ul>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        <header class="top-header">
+            <div class="header-titles">
+                <h1>Live Pollutant Overview</h1>
+                <p>Zone: Industrial Sector 4 <span class="dot red"></span> 1 active alert &middot; Updated <span id="time-ticker">0</span>s ago</p>
+            </div>
+            <div class="header-controls">
+                <button class="active">Live</button>
+                <button>1H</button>
+                <button>6H</button>
+                <button>24H</button>
+            </div>
+        </header>
+
+        <!-- TOP WIDGETS -->
+        <div class="top-widgets">
+            <div class="widget bord-red">
+                <span class="w-label">CO</span>
+                <div class="w-value">
+                    <span class="num" id="val-co">34.8</span>
+                    <span class="unit">ppm<br/><strong class="col-red">HAZARDOUS</strong></span>
+                </div>
+            </div>
+
+            <div class="widget bord-orange">
+                <span class="w-label">CO₂</span>
+                <div class="w-value">
+                    <span class="num" id="val-co2">812</span>
+                    <span class="unit">ppm<br/><strong class="col-orange">ELEVATED</strong></span>
+                </div>
+            </div>
+
+            <div class="widget bord-orange">
+                <span class="w-label">CH₄</span>
+                <div class="w-value">
+                    <span class="num" id="val-ch4">2.14</span>
+                    <span class="unit">ppm<br/><strong class="col-orange">MODERATE</strong></span>
+                </div>
+            </div>
+
+            <div class="widget bord-green">
+                <span class="w-label">VOCs</span>
+                <div class="w-value">
+                    <span class="num" id="val-vocs">0.31</span>
+                    <span class="unit">mg/m³<br/><strong class="col-green">SAFE</strong></span>
+                </div>
+            </div>
+
+            <div class="widget bord-orange border-none">
+                <span class="w-label">AQI INDEX</span>
+                <div class="w-value">
+                    <span class="num" id="val-aqi">147</span>
+                    <span class="unit">composite<br/><strong class="col-orange">UNHEALTHY</strong></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- MID SECTION -->
+        <div class="mid-section">
+            <div class="chart-panel block">
+                <div class="panel-header">
+                    <h3>POLLUTANT VARIATION &middot; LAST 6 HOURS</h3>
+                    <span>3 sensors active</span>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="lineChart"></canvas>
+                </div>
+            </div>
+
+            <div class="heatmap-panel block">
+                <div class="panel-header">
+                    <h3>ZONE HEATMAP</h3>
+                </div>
+                <div class="heatmap-wrapper">
+                    <canvas id="heatmapCanvas"></canvas>
+                </div>
+                <div class="legend">
+                    <span class="dot red"></span> High CO &nbsp;&nbsp; 
+                    <span class="dot orange"></span> Moderate &nbsp;&nbsp;
+                    <span class="dot green"></span> Safe
+                </div>
+            </div>
+        </div>
+
+        <!-- BOTTOM SECTION -->
+        <div class="bottom-section">
+            <div class="table-panel block">
+                <div class="panel-header">
+                    <h3>PER-DRONE READINGS</h3>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>DRONE</th>
+                            <th>CO (PPM)</th>
+                            <th>CO₂</th>
+                            <th>STATUS</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Drone-01</td>
+                            <td class="mono b-r" id="pd-co-0">34.8</td>
+                            <td class="mono" id="pd-co2-0">812</td>
+                            <td><span class="status-tag red" id="pd-sts-0">ALERT</span></td>
+                        </tr>
+                        <tr>
+                            <td>Drone-02</td>
+                            <td class="mono b-o" id="pd-co-1">18.2</td>
+                            <td class="mono" id="pd-co2-1">741</td>
+                            <td><span class="status-tag orange" id="pd-sts-1">WARN</span></td>
+                        </tr>
+                        <tr>
+                            <td>Drone-04</td>
+                            <td class="mono b-g" id="pd-co-2">6.1</td>
+                            <td class="mono" id="pd-co2-2">418</td>
+                            <td><span class="status-tag green" id="pd-sts-2">SAFE</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="threshold-panel block">
+                <div class="panel-header">
+                    <h3>THRESHOLD LIMITS</h3>
+                </div>
+                <div class="thresholds">
+                    <div class="t-row">
+                        <div class="t-info">
+                            <span>CO &mdash; Safe &lt;9 ppm &middot; Hazard &gt;25 ppm</span>
+                            <span class="col-red mono" id="val-thr-co">34.8 ppm</span>
+                        </div>
+                        <div class="bar-container"><div class="bar-fill bg-red" id="bar-thr-co" style="width: 85%;"></div></div>
+                    </div>
+                    <div class="t-row">
+                        <div class="t-info">
+                            <span>CO₂ &mdash; Normal &lt;600 &middot; Elevated &gt;800</span>
+                            <span class="col-orange mono" id="val-thr-co2">812 ppm</span>
+                        </div>
+                        <div class="bar-container"><div class="bar-fill bg-orange" id="bar-thr-co2" style="width: 75%;"></div></div>
+                    </div>
+                    <div class="t-row">
+                        <div class="t-info">
+                            <span>CH₄ &mdash; Safe &lt;1.8 &middot; Warn &gt;2.0 ppm</span>
+                            <span class="col-orange mono" id="val-thr-ch4">2.14 ppm</span>
+                        </div>
+                        <div class="bar-container"><div class="bar-fill bg-orange" id="bar-thr-ch4" style="width: 60%;"></div></div>
+                    </div>
+                    <div class="t-row">
+                        <div class="t-info">
+                            <span>VOCs &mdash; Safe &lt;0.5 mg/m³</span>
+                            <span class="col-green mono" id="val-thr-vocs">0.31 mg/m³</span>
+                        </div>
+                        <div class="bar-container"><div class="bar-fill bg-green" id="bar-thr-vocs" style="width: 30%;"></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<!-- Application Script -->
+<script src="app.js"></script>
+</body>
+</html>
